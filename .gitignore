@@ -1,0 +1,29 @@
+# Heavy raw images, masks, documents, and weights (keep locally; do not bloat Git)
+data/AI_sample_CAD/
+*.bmp
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.docx
+*.pptx
+*.zip
+*.7z
+*.pt
+*.onnx
+*.safetensors
+
+# Track curated architecture & result preview visuals inside docs/
+!docs/*.png
+!docs/*.jpg
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+*_token_cache.json
+output/
+tmp/

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAD vs Real Assembly Inspector</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">CAD vs Real Assembly Inspector</h1>
+        <p class="brand-sub">DINOv2 ViT-S/14 + Depth Anything V2 Relief + Oriented Edge Geometry</p>
+      </div>
+      <nav class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="inspect" type="button">Part Inspection</button>
+        <button class="tab-btn" data-tab="upload" type="button">Custom Upload</button>
+        <button class="tab-btn" data-tab="ps2" type="button">Problem 2 Architecture</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-inspect" class="tab-panel active">
+      <div class="control-strip">
+        <div class="sample-pills" id="sample-list"></div>
+        <button id="rerun-btn" class="btn-secondary" type="button">Re-run Selected</button>
+      </div>
+
+      <div id="status-banner" class="banner hidden"></div>
+
+      <div id="results-area" class="hidden">
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Overall Verdict</span>
+            <strong id="kpi-verdict" class="kpi-value">-</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Present</span>
+            <strong id="kpi-present" class="kpi-value text-green">-</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Absent</span>
+            <strong id="kpi-absent" class="kpi-value text-red">-</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Occluded in View</span>
+            <strong id="kpi-occluded" class="kpi-value">-</strong>
+          </article>
+        </div>
+
+        <div class="view-bar">
+          <div class="view-switches">
+            <button class="chip-btn active" data-img="submission_panel" type="button">Submission Panel</button>
+            <button class="chip-btn" data-img="absent_only" type="button">Absent Highlight</button>
+            <button class="chip-btn" data-img="real_annotated" type="button">Real Annotated</button>
+            <button class="chip-btn" data-img="cad_annotated" type="button">CAD Annotated</button>
+          </div>
+          <div class="download-links">
+            <a id="dl-panel" class="btn-link" download>Download PNG</a>
+            <a id="dl-json" class="btn-link" download>JSON</a>
+            <a id="dl-csv" class="btn-link" download>CSV</a>
+          </div>
+        </div>
+
+        <figure class="viewer-card">
+          <img id="main-preview" alt="Inspection visual output">
+        </figure>
+
+        <section class="table-card">
+          <div class="table-head">
+            <h2>Part Inventory</h2>
+            <label class="toggle-wrap">
+              <input id="show-occluded" type="checkbox">
+              <span>Show occluded parts</span>
+            </label>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Part Name</th>
+                  <th>Status</th>
+                  <th>Score</th>
+                  <th>DINOv2</th>
+                  <th>Sibling</th>
+                  <th>3D Relief</th>
+                  <th>PS2 Check</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="parts-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="tab-upload" class="tab-panel">
+      <div class="upload-card">
+        <h2>Upload Four-File Input Set</h2>
+        <p class="muted">Supports both assignment naming (<code>*_Real.jpeg</code>, <code>*_CAD.png</code>, <code>*_Mask.png</code>, <code>*_PartNamesToPixelMap.json</code>) and <code>BG/FG/Mask/0000.json</code>.</p>
+        <form id="upload-form" class="upload-grid">
+          <label class="file-field">
+            <span>Real Photograph</span>
+            <input type="file" name="real" accept=".jpg,.jpeg,.png" required>
+          </label>
+          <label class="file-field">
+            <span>CAD Render</span>
+            <input type="file" name="cad" accept=".png,.jpg,.jpeg" required>
+          </label>
+          <label class="file-field">
+            <span>Stencil Mask</span>
+            <input type="file" name="mask" accept=".bmp,.png" required>
+          </label>
+          <label class="file-field">
+            <span>Part JSON Map</span>
+            <input type="file" name="manifest" accept=".json" required>
+          </label>
+          <div class="upload-actions">
+            <button class="btn-primary" type="submit">Run Inspection</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-ps2" class="tab-panel">
+      <div class="arch-card">
+        <h2>Location and Dimension Verification Architecture</h2>
+        <p class="muted">Full system proposal in <code>docs/PS2_ARCHITECTURE.md</code>, paired with our 2D/2.5D leave-one-out placement prototype in <code>src/placement_ps2.py</code>.</p>
+        <img src="/api/docs/diagram" alt="Problem Statement 2 Architecture Diagram" class="arch-img">
+        <div class="arch-grid">
+          <div class="arch-block">
+            <h3>1. Cross-Domain 6-DoF Pose</h3>
+            <p>Replace brittle SIFT keypoints with LightGlue or Efficient LoFTR matches fed into FoundationPose and datum ICP to estimate camera-to-CAD pose.</p>
+          </div>
+          <div class="arch-block">
+            <h3>2. Viewpoint Re-Projection</h3>
+            <p>Render 3D CAD sub-part masks and expected hole/edge features directly in the solved camera view so perspective offset disappears.</p>
+          </div>
+          <div class="arch-block">
+            <h3>3. Prompted Segmentation and Fit</h3>
+            <p>Prompt SAM 2 or FastSAM with projected bounding boxes inside a 1.2x search radius, then fit circles, hexagons (M8 vs M10), and oriented boxes.</p>
+          </div>
+          <div class="arch-block">
+            <h3>4. Metric Tolerances and Uncertainty</h3>
+            <p>Measure offsets in mm and degrees alongside propagated pose variance; return CANNOT_JUDGE when sensor noise exceeds tolerance limits.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "AI_sample_CAD__BG_00": {
+    "expected_absent": [],
+    "expected_visible_count": 14,
+    "notes": "Baseline full assembly photograph; all 14 visible CAD parts present."
+  },
+  "AI_sample_CAD__BG_00_TestImage": {
+    "expected_absent": [10, 24],
+    "expected_visible_count": 14,
+    "notes": "Top-right washer (10) and hex nut (24) cleanly removed."
+  },
+  "AI_sample_CAD__BG_00_TestImage2": {
+    "expected_absent": [],
+    "expected_visible_count": 14,
+    "notes": "Top-right washer (10) and hex nut (24) rotated/shifted slightly; still present."
+  },
+  "AI_sample_CAD__BG_00_TestImage3": {
+    "expected_absent": [25],
+    "expected_visible_count": 14,
+    "notes": "Top-left hex nut (25) defaced/scribbled out while outer washer (7) remains intact."
+  },
+  "TestCase2__BG_00": {
+    "expected_absent": [30, 31],
+    "expected_visible_count": 8,
+    "notes": "Side plate view with two empty upper mounting holes (Bolts_M8_2=30, Bolts_M8_1=31 absent)."
+  }
+}
